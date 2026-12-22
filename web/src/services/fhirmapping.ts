@@ -9,7 +9,7 @@ const ACCEPT_FHIR_JSON = 'application/fhir+json';
 
 export async function convert({ mapString }: { mapString: string }) {
     return await service<StructureMap>({
-        baseURL: fhirMappingLanguageUrl,
+        baseURL: fhirMappingLanguageUrl ?? undefined,
         url: `/StructureMap/$convert`,
         method: 'POST',
         data: mapString,
@@ -21,7 +21,7 @@ export async function convert({ mapString }: { mapString: string }) {
 
 export async function createStructureMap({ structureMap }: { structureMap: StructureMap }) {
     return await service<StructureMap>({
-        baseURL: fhirMappingLanguageUrl,
+        baseURL: fhirMappingLanguageUrl ?? undefined,
         url: `/StructureMap`,
         method: 'POST',
         data: structureMap,
@@ -36,7 +36,7 @@ export async function transform({
     questionnaireResponse: QuestionnaireResponse;
 }) {
     return await service<Bundle>({
-        baseURL: fhirMappingLanguageUrl,
+        baseURL: fhirMappingLanguageUrl ?? undefined,
         url: `/StructureMap/$transform`,
         method: 'POST',
         data: questionnaireResponse,

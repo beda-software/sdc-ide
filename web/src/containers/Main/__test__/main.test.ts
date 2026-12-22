@@ -1,3 +1,4 @@
+import 'shared/src/setupTests';
 import { Extension, Questionnaire } from '@beda.software/aidbox-types';
 import { ensure } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
@@ -8,7 +9,6 @@ import { EXPECTED_RESOURCES } from 'web/src/containers/Main/__test__/resources';
 import { useMain } from 'web/src/containers/Main/useMain';
 import { service } from 'web/src/services/initialize';
 import { setData } from 'web/src/services/localStorage';
-
 
 const questionnaireIdInitial = 'demo-1';
 

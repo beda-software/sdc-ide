@@ -28,4 +28,4 @@
    :Attribute {:Mapping.type {:type {:resourceType "Entity" :id "code"}
                               :path [:type]
                               :resource {:resourceType "Entity" :id "Mapping"}
-                              :enum ["JUTE" "FHIRPath"]}}}}}
+                              :enum ["FHIRPath"]}}}}}

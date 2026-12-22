@@ -6,6 +6,8 @@ import { Button } from 'web/src/components/Button';
 import { ModalCreateMapper } from 'web/src/components/ModalCreateMapper';
 import { Select } from 'web/src/components/Select';
 
+import { fhirMappingLanguageUrl } from 'shared/src/constants';
+
 import formStyles from '../../../../components/BaseQuestionnaireResponseForm/QuestionnaireResponseForm.module.scss';
 import { PromptForm } from '../../PromptForm';
 import { MappingEditorSelectProps } from '../interfaces';
@@ -62,9 +64,11 @@ export function MappingEditorSelect(props: MappingEditorSelectProps) {
                         <Button className={s.action} onClick={() => setShowModal(true)}>
                             add blank mapper
                         </Button>
-                        <Button className={s.action} onClick={() => toggleMappingMode()}>
-                            add FHIRMapping Language
-                        </Button>
+                        {fhirMappingLanguageUrl && (
+                            <Button className={s.action} onClick={() => toggleMappingMode()}>
+                                add FHIRMapping Language
+                            </Button>
+                        )}
                     </div>
 
                     {showModal ? (

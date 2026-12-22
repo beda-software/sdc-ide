@@ -1,4 +1,5 @@
 import { User } from '@beda.software/aidbox-types';
+import config from '@beda.software/emr-config';
 import { RenderRemoteData, useService } from '@beda.software/fhir-react';
 import { success } from '@beda.software/remote-data';
 import queryString from 'query-string';
@@ -26,10 +27,7 @@ export function App() {
         localStorage.setItem('clientId', clientId);
         setData('connection', {
             client: clientId,
-            baseUrl:
-                (window as any).BASE_URL === '{{BASE_URL}}'
-                    ? 'http://localhost:8080'
-                    : (window as any).BASE_URL,
+            baseUrl: config.baseURL,
         });
     }
 
@@ -44,9 +42,11 @@ export function App() {
                         <Route
                             path="*"
                             element={
-                                <>
-                                    <Navigate to="/demo-1" />
-                                </>
+                                config.defaultQuestionnaireId ? (
+                                    <Navigate to={`/${config.defaultQuestionnaireId}`} />
+                                ) : (
+                                    <Main />
+                                )
                             }
                         />
                     </Routes>
@@ -85,18 +85,21 @@ function SignIn(props: SignInProps) {
     }, [props.originPathName]);
 
     const handleAuthorizeClick = () => {
-        authorize('sdc-ide', { nextUrl: props.originPathName });
+        authorize(config.clientId, { nextUrl: props.originPathName });
     };
 
     return (
         <div style={{ textAlign: 'center', marginTop: '50px' }}>
             <h2>Welcome to SDC IDE!</h2>
-            <p>
-                To launch the IDE on top of EMR, please use the following default login credentials:
-                <br />
-                Username: admin / receptionist / practitioner1 / practitioner2 <br />
-                Password: password
-            </p>
+            {config.showDemoCredentials && (
+                <p>
+                    To launch the IDE on top of EMR, please use the following default login
+                    credentials:
+                    <br />
+                    Username: admin / receptionist / practitioner1 / practitioner2 <br />
+                    Password: password
+                </p>
+            )}
             <p>
                 Click{' '}
                 <a href="#" onClick={handleAuthorizeClick}>

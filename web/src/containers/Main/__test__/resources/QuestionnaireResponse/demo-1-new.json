@@ -1,15 +1,13 @@
 {
   "resourceType": "QuestionnaireResponse",
-  "questionnaire": "demo-1",
+  "questionnaire": "Questionnaire/demo-1",
   "item": [
     {
       "linkId": "first-name",
       "text": "First Name",
       "answer": [
         {
-          "value": {
-            "string": "Jane2"
-          }
+          "valueString": "Jane2"
         }
       ]
     },
@@ -18,9 +16,7 @@
       "text": "Middle Name",
       "answer": [
         {
-          "value": {
-            "string": "Jr."
-          }
+          "valueString": "Jr."
         }
       ]
     },
@@ -29,9 +25,7 @@
       "text": "Last Name",
       "answer": [
         {
-          "value": {
-            "string": "Smith"
-          }
+          "valueString": "Smith"
         }
       ]
     },
@@ -40,9 +34,7 @@
       "text": "Date of Birth",
       "answer": [
         {
-          "value": {
-            "date": "1980-01-01"
-          }
+          "valueDate": "1980-01-01"
         }
       ]
     },
@@ -51,11 +43,10 @@
       "text": "ID",
       "answer": [
         {
-          "value": {
-            "string": "patient"
-          }
+          "valueString": "patient"
         }
       ]
     }
-  ]
+  ],
+  "status": "completed"
 }

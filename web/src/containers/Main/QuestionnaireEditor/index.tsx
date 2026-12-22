@@ -48,7 +48,9 @@ export function QuestionnaireEditor(props: Props) {
     } = props;
     const { questionnaireId } = useParams<{ questionnaireId: string }>();
     const navigate = useNavigate();
-    const [showSelect, setShowSelect] = useState(isFailure(questionnaireResponseRD));
+    const [showSelect, setShowSelect] = useState(
+        !questionnaireId || isFailure(questionnaireResponseRD),
+    );
     const [showModal, setShowModal] = useState(false);
     const [updatedResource, setUpdatedResource] = useState<FCEQuestionnaire | undefined>();
     const [parseError, setParseError] = useState<YAMLException | null>(null);
@@ -60,17 +62,17 @@ export function QuestionnaireEditor(props: Props) {
     });
 
     useEffect(() => {
-        if (isLoading(questionnaireRD)) {
+        if (questionnaireId && isLoading(questionnaireRD)) {
             setShowSelect(false);
         }
         if (isFailure(questionnaireRD)) {
             setShowSelect(true);
         }
-    }, [questionnaireRD]);
+    }, [questionnaireRD, questionnaireId]);
 
     return (
         <div className={s.container}>
-            {showSelect ? (
+            {!questionnaireId || showSelect ? (
                 <>
                     <div className={formStyles.field}>
                         <div className={formStyles.label}>Choose questionnaire from the list</div>
@@ -100,15 +102,17 @@ export function QuestionnaireEditor(props: Props) {
                         label="or describe requirements to new questionnaire"
                     />
                     <div className={s.actions}>
-                        <Button
-                            className={s.action}
-                            variant="secondary"
-                            onClick={() => {
-                                setShowSelect(false);
-                            }}
-                        >
-                            cancel
-                        </Button>
+                        {questionnaireId && (
+                            <Button
+                                className={s.action}
+                                variant="secondary"
+                                onClick={() => {
+                                    setShowSelect(false);
+                                }}
+                            >
+                                cancel
+                            </Button>
+                        )}
                         <Button className={s.action} onClick={() => setShowModal(true)}>
                             add blank questionnaire
                         </Button>

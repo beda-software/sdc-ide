@@ -46,10 +46,6 @@ services:
       POSTGRES_USER:     postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB:       devbox
-  jute:
-      image: bedasoftware/jute-microservice:latest
-      ports:
-          - '8099:8090'
   fhirpath_mapping:
       image: bedasoftware/fhirpath-extract:main
       ports:

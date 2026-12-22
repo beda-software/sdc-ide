@@ -18,16 +18,21 @@ declare const config: {
 
     tier: string;
     baseURL: string;
+    fhirpathMappingUrl: string;
+    aiQuestionnaireBuilderUrl: string;
+    fhirMappingLanguageUrl: string | null;
+    showDemoCredentials: boolean;
+    defaultQuestionnaireId: string | null;
     fhirBaseURL?: string;
     sdcIdeUrl: string;
 
     sdcBackendUrl: string | null;
     webSentryDSN: string | null;
     mobileSentryDSN: string | null;
-    jitsiMeetServer: string;
-    wearablesDataStreamService: string;
+    jitsiMeetServer: string | null;
+    wearablesDataStreamService: string | null;
     metriportIdentifierSystem: string;
-    aiAssistantServiceUrl: string;
+    aiAssistantServiceUrl: string | null;
     inactiveMapping?: Record<string, {
         searchField: string;
         statusField: string;

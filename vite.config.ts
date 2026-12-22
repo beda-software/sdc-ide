@@ -2,12 +2,12 @@ import { createRequire } from 'module';
 
 import { viteCommonjs } from '@originjs/vite-plugin-commonjs';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type PluginOption } from 'vite';
 
 const require = createRequire(import.meta.url);
 
 // https://vitejs.dev/config/
-export const getBaseConfig = ({ plugins = [], build = {}, test = {} }) =>
+export const getBaseConfig = ({ plugins = [] as PluginOption[], build = {}, test = {} }) =>
     defineConfig(({ command }) => ({
         server: {
             port: command === 'build' ? 5000 : 3001,

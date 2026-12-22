@@ -62,7 +62,7 @@ export function useLaunchContext() {
     return { launchContext, setLaunchContext: updateLaunchContext, clearLaunchContext };
 }
 
-export function useMain(questionnaireId: string) {
+export function useMain(questionnaireId?: string) {
     const navigate = useNavigate();
     const { launchContext, setLaunchContext, clearLaunchContext } = useLaunchContext();
 
@@ -88,6 +88,10 @@ export function useMain(questionnaireId: string) {
     }, [mappingRD]);
 
     const [originalQuestionnaireRD, originalQuestionnaireRDManager] = useService(async () => {
+        if (!questionnaireId) {
+            return failure({ message: 'Select or create a questionnaire' });
+        }
+
         const response = await service<Questionnaire>({
             method: 'GET',
             url: `Questionnaire/${questionnaireId}`,
@@ -102,6 +106,10 @@ export function useMain(questionnaireId: string) {
     }, [questionnaireId]);
 
     const [assembledQuestionnaireRD, assembledQuestionnaireRDManager] = useService(async () => {
+        if (!questionnaireId) {
+            return failure({ message: 'Select or create a questionnaire' });
+        }
+
         const response = await service<Questionnaire>({
             method: 'GET',
             url: `Questionnaire/${questionnaireId}/$assemble`,
@@ -197,6 +205,10 @@ export function useMain(questionnaireId: string) {
     );
 
     const [questionnaireResponseRD, questionnaireResponseRDManager] = useService(async () => {
+        if (!questionnaireId) {
+            return failure({ message: 'Select or create a questionnaire' });
+        }
+
         const response = await service<QuestionnaireResponse>({
             method: 'POST',
             url: '/Questionnaire/$populate',
@@ -207,7 +219,7 @@ export function useMain(questionnaireId: string) {
             inProgressQR: qr,
             completedQR: qr,
         }));
-    }, [launchContext]);
+    }, [launchContext, questionnaireId]);
 
     const createMapping = useCallback(
         async (mapping: Mapping) => {

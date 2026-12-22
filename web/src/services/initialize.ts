@@ -7,7 +7,7 @@ import {
 } from 'aidbox-react';
 import type { AxiosRequestConfig } from 'axios';
 
-import { baseURL, juteURL, fhirpathMappingUrl } from 'shared/src/constants';
+import { baseURL, fhirpathMappingUrl } from 'shared/src/constants';
 
 export const fhirService = async <S = any, F = any>(
     config: AxiosRequestConfig,
@@ -33,5 +33,5 @@ export const {
     service,
 } = initServicesFromService(fhirService);
 
-export { baseURL, juteURL, fhirpathMappingUrl };
+export { baseURL, fhirpathMappingUrl };
 export { resetAidboxInstanceToken, setAidboxInstanceToken, aidboxService };

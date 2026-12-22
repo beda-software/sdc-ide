@@ -4,16 +4,14 @@
     "entry": [
       {
         "request": {
-          "url": "$ \"/Patient/\" + fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='patientId').answer.children().string\").0",
+          "url": "{{ '/Patient/' + QuestionnaireResponse.repeat(item).where(linkId='patientId').answer.value.first() }}",
           "method": "PATCH"
         },
         "resource": {
           "telecom": {
-            "$as": "item",
-            "$map": "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='phone-group').answer\")",
-            "$body": {
-              "use": "$ fhirpath(\"%context.item.where(linkId='phone-type').answer.value.string\",item).0",
-              "value": "$ fhirpath(\"%context.item.where(linkId='phone-number').answer.value.string\",item).0",
+            "{% for phone in QuestionnaireResponse.repeat(item).where(linkId='phone-group').select(iif(answer.exists(), answer, $this)) %}": {
+              "use": "{{ %phone.item.where(linkId='phone-type').answer.value.first() }}",
+              "value": "{{ %phone.item.where(linkId='phone-number').answer.value.first() }}",
               "system": "phone"
             }
           },
@@ -24,5 +22,6 @@
     "resourceType": "Bundle"
   },
   "id": "test-2",
-  "resourceType": "Mapping"
+  "resourceType": "Mapping",
+  "type": "FHIRPath"
 }

@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 
 if [ -f ".env.test.local" ]; then
     export `cat .env.test.local`
@@ -11,8 +12,8 @@ fi
 
 COMPOSE_FILES="-f docker-compose.tests.yaml"
 
-docker-compose $COMPOSE_FILES pull
-docker-compose $COMPOSE_FILES up -d
-curl -u root:secret 'http://localhost:8181/$load'  -H 'content-type: application/json' --request POST --data '{"source":"https://sdc.beda.software/demo-data.ndjson.gz"}'
+docker compose $COMPOSE_FILES pull
+docker compose $COMPOSE_FILES up -d --wait backend devbox fixtures fhirpath-mapping
+curl --fail-with-body -u root:secret 'http://localhost:8181/$load' -H 'accept: application/json' -H 'content-type: application/json' --request POST --data '{"source":"http://fixtures/demo-data.ndjson.gz"}'
 
-yarn test $@
+yarn test "$@"

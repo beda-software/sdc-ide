@@ -20,5 +20,5 @@ export type Title =
     | 'Questionnaire FHIR Resource'
     | 'Patient Form'
     | 'QuestionnaireResponse FHIR resource'
-    | 'Patient JUTE Mapping'
+    | 'Patient FHIRPath Mapping'
     | 'Patient batch request';
