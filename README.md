@@ -26,26 +26,29 @@ yarn test            # launch tests for all workspaces
 yarn test:web        # launch tests for web workspace
 ```
 
-## Firebase Hosting release
+To run the integration test suite locally, provide an Aidbox test license using the existing `.env.test.local` mechanism and run `CI=true ./run_test.sh`. The test Compose stack loads the bundled synthetic data archive through an internal HTTP service and runs FHIRPath mapping 2.0.0.
 
-The production configuration is `contrib/emr-config/config.production.js`. It uses the shared Aidbox, authenticated FHIRPath mapping proxy and existing Scribe AI Builder at their cloud hostnames. The StructureMap-based FHIR Mapping Language action is available when its service URL is configured. Beda Forms retains its existing renderer deployment.
+## Container deployment
 
-`yarn build:web` uses local configuration (including optional Docker runtime values). `yarn build:cloud` selects static cloud configuration. The frontend build is written to `web/build`.
+Build the frontend with `yarn build:web`. The container entrypoint configures the app at startup from environment variables, so the same image can be used with different Aidbox and mapping services.
 
-To run the integration test suite locally, provide an Aidbox test license using the existing `.env.test.local` mechanism and run `CI=true ./run_test.sh`. The test Compose stack loads the bundled synthetic data archive through an internal HTTP service and runs FHIRPath mapping 2.0.0. The archive and Docker entrypoint are excluded from Firebase Hosting.
+| Environment variable        | Purpose                                                             |
+| --------------------------- | ------------------------------------------------------------------- |
+| `BASE_URL`                  | Aidbox base URL                                                     |
+| `FHIRPATH_MAPPING_URL`      | FHIRPath mapping service or authenticated proxy                     |
+| `AI_BUILDER_URL`            | Scribe AI Builder URL                                               |
+| `FHIR_MAPPING_LANGUAGE_URL` | StructureMap service URL (empty disables the action)                |
+| `SHOW_DEMO_CREDENTIALS`     | Set to `false` to hide demo login instructions (default `true`)     |
+| `DEFAULT_QUESTIONNAIRE_ID`  | Initial questionnaire ID (default `demo-1`, empty opens the picker) |
 
-### Release procedure
+Register the SDC IDE callback in the project's Aidbox OAuth Client. Beda production uses the shared Aidbox, authenticated FHIRPath mapping proxy and existing Scribe AI Builder. The Beda Forms renderer retains its existing deployment.
 
-1. Confirm the dedicated Hosting site, DNS/TLS, mapper proxy and Aidbox OAuth Client are ready. The shared Aidbox OAuth client seed requires scheduled maintenance.
-2. Configure the GitHub environment `sdc-ide-hosting` with the `SDC_IDE_HOSTING_WIF_PROVIDER` variable from the infrastructure output. The deployer identity is `sdc-ide-hosting-deploy@beda-production.iam.gserviceaccount.com`.
-3. Merge reviewed application changes with the desired version in `web/package.json`. The first Firebase release is planned as `v0.3.18`.
-4. Publish a stable GitHub Release pointing to the reviewed commit and using the package version as its tag. The release workflow checks out the released SHA, installs locked dependencies, typechecks, tests, builds once, and uploads the verified artifact. The deployment job obtains short-lived Google credentials and publishes that artifact to Hosting target `sdc-ide`.
-5. Check the GitHub Actions result and Firebase Hosting release history, which records the version and commit. Verify the home page and direct questionnaire links, fresh OAuth sign-in, callback and refresh, questionnaire creation/save/render, manual mapper creation/edit/save/extraction, and both AI Builder prompts using synthetic data.
+## Release procedure
 
-Branch pushes run CI. A published stable release triggers deployment only after verification. Drafts, prereleases and tag pushes do not deploy production.
+1. Merge the reviewed changes with the desired version in `web/package.json` (first GKE release planned as `v0.3.18`).
+2. Publish a stable GitHub Release pointing to the reviewed commit and matching the package version. CI checks the exact released SHA, installs locked dependencies, typechecks, tests and builds the frontend. It publishes the verified artifact in a multi-platform Docker Hub image, tagged with the release version.
+3. Flux selects stable release tags and updates the deployment image in the infrastructure repository. Verify the new deployment and image, then smoke-test HTTPS, fresh OAuth login, callback and refresh, direct questionnaire links, creation/save/render, manual mapper creation/edit/save/extraction and both AI Builder prompts using synthetic data.
 
-### Rollback
-
-In [Firebase Hosting release history](https://console.firebase.google.com/project/beda-production/hosting/sites/beda-production-sdc-ide), select the previous retained release and roll back. Hosting retains two live releases, including the current release. The first Firebase release has no earlier version on this site; the existing DigitalOcean endpoint remains available. The previously published `bedasoftware/sdc-ide:master` image remains available for existing Docker consumers.
+Branch pushes run CI. Drafts, prereleases and tag pushes do not publish a production image.
 
 The bundled demo mappings now contain FHIRPath templates. Legacy mappings lacking the explicit FHIRPath type cannot be executed. Existing data in external Aidbox instances is unaffected by this change.

@@ -4,10 +4,5 @@
     "type": "module",
     "module": "./config.js",
     "main": "./config.js",
-    "files": [
-        "config.js",
-        "config.local.js",
-        "config.production.js",
-        "config.d.ts"
-    ]
+    "files": ["config.js", "config.d.ts"]
 }

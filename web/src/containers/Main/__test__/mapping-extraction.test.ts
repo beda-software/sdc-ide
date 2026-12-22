@@ -77,6 +77,21 @@ async function mapped(id: string, questionnaireResponse = response): Promise<Bun
     return result.data;
 }
 
+test('the development example contains the same FHIRPath mappings as the web fixtures', () => {
+    const exampleMappings = gunzipSync(
+        readFileSync(
+            resolve(__dirname, '../../../../../examples/devzenproject/demo-data.ndjson.gz'),
+        ),
+    )
+        .toString()
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line))
+        .filter((resource) => resource.resourceType === 'Mapping');
+
+    expect(exampleMappings).toEqual(mappings);
+});
+
 test('explicit FHIRPath mapping extracts patient demographics', async () => {
     const bundle = await mapped('demo-1');
     expect(bundle.entry).toEqual([

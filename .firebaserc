@@ -1,8 +1,0 @@
-{
-    "projects": { "default": "beda-production" },
-    "targets": {
-        "beda-production": {
-            "hosting": { "sdc-ide": ["beda-production-sdc-ide"] }
-        }
-    }
-}

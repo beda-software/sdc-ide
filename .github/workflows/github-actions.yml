@@ -1,4 +1,4 @@
-name: CI and Firebase Hosting
+name: CI and Docker release
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - run: yarn install --frozen-lockfile --network-concurrency 1
       - run: yarn typecheck
       - run: ./run_test.sh
-      - run: yarn build:cloud
+      - run: yarn build:web
       - name: Record verified revision
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -39,24 +39,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'release'
         with:
-          name: sdc-ide-hosting
-          path: |
-            web/build/
-            !web/build/docker_entrypoint.sh
-            !web/build/demo-data.ndjson.gz
+          name: sdc-ide-web
+          path: web/build/
           if-no-files-found: error
 
-  Deploy:
+  Release:
     if: github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease
     needs: Verify
     runs-on: ubuntu-latest
-    environment: sdc-ide-hosting
-    concurrency:
-      group: sdc-ide-hosting
-      cancel-in-progress: false
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,18 +54,19 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: sdc-ide-hosting
+          name: sdc-ide-web
           path: web/build
       - name: Verify release artifact
         run: test "$(cat web/build/release-sha.txt)" = "$GITHUB_SHA"
-      - uses: actions/setup-node@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
-          node-version: 22
-      - uses: google-github-actions/auth@v2
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+      - uses: docker/build-push-action@v6
         with:
-          project_id: beda-production
-          workload_identity_provider: ${{ vars.SDC_IDE_HOSTING_WIF_PROVIDER }}
-          service_account: sdc-ide-hosting-deploy@beda-production.iam.gserviceaccount.com
-      - run: >-
-          npx --yes firebase-tools@14.27.0 deploy --project beda-production
-          --only hosting:sdc-ide --non-interactive --message "$GITHUB_REF_NAME $GITHUB_SHA"
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: bedasoftware/sdc-ide:${{ github.ref_name }}
