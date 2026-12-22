@@ -36,6 +36,17 @@ import { questionnaireProfileUrl } from 'shared/src/constants';
 
 import { getMappings, makeMappingExtension, makeLaunchContextExtension } from './utils';
 
+const questionnaireRequired = {
+    resourceType: 'OperationOutcome',
+    issue: [
+        {
+            severity: 'information',
+            code: 'informational',
+            diagnostics: 'Select or create a questionnaire',
+        },
+    ],
+};
+
 export function useLaunchContext() {
     const [launchContext, setLaunchContext] = useState<Parameters>({
         resourceType: 'Parameters',
@@ -89,7 +100,7 @@ export function useMain(questionnaireId?: string) {
 
     const [originalQuestionnaireRD, originalQuestionnaireRDManager] = useService(async () => {
         if (!questionnaireId) {
-            return failure({ message: 'Select or create a questionnaire' });
+            return failure(questionnaireRequired);
         }
 
         const response = await service<Questionnaire>({
@@ -107,7 +118,7 @@ export function useMain(questionnaireId?: string) {
 
     const [assembledQuestionnaireRD, assembledQuestionnaireRDManager] = useService(async () => {
         if (!questionnaireId) {
-            return failure({ message: 'Select or create a questionnaire' });
+            return failure(questionnaireRequired);
         }
 
         const response = await service<Questionnaire>({
@@ -206,7 +217,7 @@ export function useMain(questionnaireId?: string) {
 
     const [questionnaireResponseRD, questionnaireResponseRDManager] = useService(async () => {
         if (!questionnaireId) {
-            return failure({ message: 'Select or create a questionnaire' });
+            return failure(questionnaireRequired);
         }
 
         const response = await service<QuestionnaireResponse>({

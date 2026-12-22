@@ -89,5 +89,10 @@ test('the initial questionnaire picker opens without requesting a missing questi
     vi.mocked(service).mockClear();
     const { result } = renderHook(() => useMain(), { wrapper: MemoryRouter });
     await waitFor(() => expect(isFailure(result.current.originalQuestionnaireRD)).toBe(true));
+    expect(result.current.originalQuestionnaireRD).toMatchObject({
+        error: {
+            issue: [{ diagnostics: 'Select or create a questionnaire' }],
+        },
+    });
     expect(service).not.toHaveBeenCalled();
 });
