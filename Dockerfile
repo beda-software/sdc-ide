@@ -1,6 +1,6 @@
-FROM node:lts as builder
+FROM node:24 as builder
 
-RUN npm install -g serve
+RUN yarn global add serve
 
 ADD web/build /app
 ADD web/public/docker_entrypoint.sh /app
