@@ -1,3 +1,4 @@
+import 'shared/src/setupTests';
 import { ensure } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 import { act, renderHook } from '@testing-library/react-hooks';

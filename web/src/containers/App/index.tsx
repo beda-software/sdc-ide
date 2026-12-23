@@ -6,6 +6,8 @@ import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import { setData } from 'web/src/services/localStorage';
 
+import { defaultQuestionnaireId, showDemoCredentials } from 'shared/src/constants';
+
 import {
     authorize,
     getToken,
@@ -44,9 +46,11 @@ export function App() {
                         <Route
                             path="*"
                             element={
-                                <>
-                                    <Navigate to="/demo-1" />
-                                </>
+                                defaultQuestionnaireId ? (
+                                    <Navigate to={`/${defaultQuestionnaireId}`} />
+                                ) : (
+                                    <Main />
+                                )
                             }
                         />
                     </Routes>
@@ -91,12 +95,15 @@ function SignIn(props: SignInProps) {
     return (
         <div style={{ textAlign: 'center', marginTop: '50px' }}>
             <h2>Welcome to SDC IDE!</h2>
-            <p>
-                To launch the IDE on top of EMR, please use the following default login credentials:
-                <br />
-                Username: admin / receptionist / practitioner1 / practitioner2 <br />
-                Password: password
-            </p>
+            {showDemoCredentials && (
+                <p>
+                    To launch the IDE on top of EMR, please use the following default login
+                    credentials:
+                    <br />
+                    Username: admin / receptionist / practitioner1 / practitioner2 <br />
+                    Password: password
+                </p>
+            )}
             <p>
                 Click{' '}
                 <a href="#" onClick={handleAuthorizeClick}>

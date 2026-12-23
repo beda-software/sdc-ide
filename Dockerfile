@@ -1,4 +1,4 @@
-FROM node:lts as builder
+FROM node:24 as builder
 
 RUN yarn global add serve
 

@@ -1,63 +1,68 @@
-name: github-actions
+name: CI and Docker release
+
 on:
   push:
     branches:
-      - master
+      - '**'
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
 jobs:
-    Test:
-        runs-on: ubuntu-latest
-        env:
-            AIDBOX_LICENSE: ${{ secrets.AIDBOX_LICENSE_KEY_TESTS }}
-            AIDBOX_LICENSE_ID_TESTS: ${{ secrets.AIDBOX_LICENSE_ID_TESTS }}
-        steps:
-        - uses: actions/checkout@v2
-        - uses: actions/setup-node@v3
-          with:
-            node-version: 20.7.0
-        - name: Install deps
-          run: yarn install --network-concurrency 1
-        - run: yarn run typecheck
-        - run: ./run_test.sh
-        - run: yarn build:web
-    Release:
-        needs: Test
-        runs-on: ubuntu-latest
-        env:
-            BUILD_IMAGE: bedasoftware/sdc-ide:master
-        steps:
-            - uses: actions/checkout@v2
-            - uses: actions/setup-node@v3
-              with:
-                node-version: 20.7.0
-            - name: Install deps
-              run: yarn install --network-concurrency 1
-            - run: yarn build:web
-            - name: Set up Docker Buildx
-              id: buildx
-              uses: docker/setup-buildx-action@v1
-            - run: docker run --rm --privileged tonistiigi/binfmt --install all
-            - name: Login to Docker Hub
-              uses: docker/login-action@v1
-              with:
-                  username: ${{ secrets.DOCKER_HUB_USERNAME }}
-                  password: ${{ secrets.DOCKER_HUB_TOKEN }}
-            - run: >-
-                  docker buildx build --platform linux/arm64,linux/amd64
-                  --push -t ${{ env.BUILD_IMAGE }} .
-    Deploy:
-        needs: Release
-        runs-on: ubuntu-latest
-        if: github.ref == 'refs/heads/master'
-        steps:
-            - name: Restart
-              uses: appleboy/ssh-action@master
-              with:
-                  host: ${{ secrets.REMOTE_HOST }}
-                  username: ${{ secrets.REMOTE_USER }}
-                  key: ${{ secrets.SSH_PRIVATE_KEY }}
-                  port: 22
-                  script_stop: true
-                  script: |
-                      cd ~/web
-                      make restart
-                      echo Current branch is ${{ github.ref }}
+  Verify:
+    if: github.event_name == 'push' || (!github.event.release.draft && !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    env:
+      AIDBOX_LICENSE: ${{ secrets.AIDBOX_LICENSE_TESTS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: yarn install --frozen-lockfile --network-concurrency 1
+      - run: yarn typecheck
+      - run: ./run_test.sh
+      - run: yarn build:web
+      - name: Record verified revision
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > web/build/release-sha.txt
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            test "$GITHUB_REF_NAME" = "v$(node -p "require('./web/package.json').version")"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'release'
+        with:
+          name: sdc-ide-web
+          path: web/build/
+          if-no-files-found: error
+
+  Release:
+    if: github.event_name == 'release'
+    needs: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdc-ide-web
+          path: web/build
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: bedasoftware/sdc-ide:${{ github.ref_name }}

@@ -4,21 +4,21 @@
         "entry": [
             {
                 "request": {
-                    "url": "$ \"/Patient/\" + fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='patientId').answer.children().string\").0",
+                    "url": "{{ '/Patient/' + QuestionnaireResponse.repeat(item).where(linkId='patientId').answer.value.first() }}",
                     "method": "PATCH"
                 },
                 "resource": {
                     "name": [
                         {
                             "given": [
-                                "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='first-name').answer.value.string\").0",
-                                "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='middle-name').answer.value.string\").0"
+                                "{{ QuestionnaireResponse.repeat(item).where(linkId='first-name').answer.value.first() }}",
+                                "{{ QuestionnaireResponse.repeat(item).where(linkId='middle-name').answer.value.first() }}"
                             ],
-                            "family": "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='last-name').answer.value.string\").0"
+                            "family": "{{ QuestionnaireResponse.repeat(item).where(linkId='last-name').answer.value.first() }}"
                         }
                     ],
-                    "gender": "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='gender').answer.value.string\").0",
-                    "birthDate": "$ fhirpath(\"QuestionnaireResponse.repeat(item).where(linkId='date-of-birth').answer.value.date\").0",
+                    "gender": "{{ QuestionnaireResponse.repeat(item).where(linkId='gender').answer.value.first() }}",
+                    "birthDate": "{{ QuestionnaireResponse.repeat(item).where(linkId='date-of-birth').answer.value.first() }}",
                     "resourceType": "Patient"
                 }
             }
@@ -26,5 +26,6 @@
         "resourceType": "Bundle"
     },
     "id": "demo-2",
-    "resourceType": "Mapping"
+    "resourceType": "Mapping",
+    "type": "FHIRPath"
 }

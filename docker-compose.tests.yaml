@@ -1,19 +1,23 @@
 version: '3.1'
 services:
     backend:
-        image: 'bedasoftware/aidbox-sdc:latest'
+        image: 'bedasoftware/fhir-sdc:3.1.0'
         env_file:
             - env_tests
+        environment:
+            APP_ID: sdc
+            CREATE_MANIFEST_ATTRS: "false"
+            FHIRPATH_MAPPING_SERVICE: http://fhirpath-mapping:8090/parse-template
         depends_on:
             devbox-healthcheck:
                 condition: service_healthy
         links:
             - devbox
         healthcheck:
-            test: curl --fail http://backend:8081/live || exit 1
-            interval: 1s
-            timeout: 20s
-            retries: 100
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health', timeout=5)"]
+            interval: 5s
+            timeout: 5s
+            retries: 60
     devbox-healthcheck:
         image: curlimages/curl
         entrypoint: /bin/sleep 10000
@@ -44,8 +48,16 @@ services:
             POSTGRES_USER: postgres
             POSTGRES_PASSWORD: postgres
             POSTGRES_DB: devbox
-    ready:
-        image: hello-world
-        depends_on:
-            backend:
-                condition: service_healthy
+    fixtures:
+        image: nginx:1.28-alpine
+        volumes:
+            - ./web/public/demo-data.ndjson.gz:/usr/share/nginx/html/demo-data.ndjson.gz:ro
+    fhirpath-mapping:
+        image: bedasoftware/fhirpath-extract:2.0.0
+        ports:
+            - 8091:8090
+        healthcheck:
+            test: ["CMD", "node", "-e", "fetch('http://localhost:8090/health').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"]
+            interval: 2s
+            timeout: 5s
+            retries: 30

@@ -42,7 +42,7 @@ export function Main() {
         mappingRD,
         extractRD,
         manager,
-    } = useMain(questionnaireId!);
+    } = useMain(questionnaireId);
     const { mapString, setMapString, mappingResult, fhirMappingLangMode, toggleMappingMode } =
         useFHIRMappingLanguage(
             isSuccess(questionnaireResponseRD)

@@ -36,6 +36,17 @@ import { questionnaireProfileUrl } from 'shared/src/constants';
 
 import { getMappings, makeMappingExtension, makeLaunchContextExtension } from './utils';
 
+const questionnaireRequired = {
+    resourceType: 'OperationOutcome',
+    issue: [
+        {
+            severity: 'information',
+            code: 'informational',
+            diagnostics: 'Select or create a questionnaire',
+        },
+    ],
+};
+
 export function useLaunchContext() {
     const [launchContext, setLaunchContext] = useState<Parameters>({
         resourceType: 'Parameters',
@@ -62,7 +73,7 @@ export function useLaunchContext() {
     return { launchContext, setLaunchContext: updateLaunchContext, clearLaunchContext };
 }
 
-export function useMain(questionnaireId: string) {
+export function useMain(questionnaireId?: string) {
     const navigate = useNavigate();
     const { launchContext, setLaunchContext, clearLaunchContext } = useLaunchContext();
 
@@ -88,6 +99,10 @@ export function useMain(questionnaireId: string) {
     }, [mappingRD]);
 
     const [originalQuestionnaireRD, originalQuestionnaireRDManager] = useService(async () => {
+        if (!questionnaireId) {
+            return failure(questionnaireRequired);
+        }
+
         const response = await service<Questionnaire>({
             method: 'GET',
             url: `Questionnaire/${questionnaireId}`,
@@ -102,6 +117,10 @@ export function useMain(questionnaireId: string) {
     }, [questionnaireId]);
 
     const [assembledQuestionnaireRD, assembledQuestionnaireRDManager] = useService(async () => {
+        if (!questionnaireId) {
+            return failure(questionnaireRequired);
+        }
+
         const response = await service<Questionnaire>({
             method: 'GET',
             url: `Questionnaire/${questionnaireId}/$assemble`,
@@ -197,6 +216,13 @@ export function useMain(questionnaireId: string) {
     );
 
     const [questionnaireResponseRD, questionnaireResponseRDManager] = useService(async () => {
+        const contextQuestionnaire = launchContext.parameter?.find(
+            (parameter) => parameter.name === 'questionnaire',
+        )?.resource;
+        if (!questionnaireId || contextQuestionnaire?.id !== questionnaireId) {
+            return failure(questionnaireRequired);
+        }
+
         const response = await service<QuestionnaireResponse>({
             method: 'POST',
             url: '/Questionnaire/$populate',
@@ -207,7 +233,7 @@ export function useMain(questionnaireId: string) {
             inProgressQR: qr,
             completedQR: qr,
         }));
-    }, [launchContext]);
+    }, [launchContext, questionnaireId]);
 
     const createMapping = useCallback(
         async (mapping: Mapping) => {

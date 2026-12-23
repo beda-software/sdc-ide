@@ -5,6 +5,8 @@ import {
     questionnaireFHIR,
 } from 'web/src/containers/Main/__test__/resources/questionnaireFHIRExpected';
 
+import mappingDemo1Fixture from './Mapping/demo-1.json';
+
 const patient: Patient = {
     name: [
         {
@@ -108,30 +110,30 @@ const questRespPopulated = {
                 {
                     linkId: 'first-name',
                     text: 'First Name',
-                    answer: [{ value: { string: 'Jane' } }],
+                    answer: [{ valueString: 'Jane' }],
                 },
                 {
                     linkId: 'middle-name',
                     text: 'Middle Name',
-                    answer: [{ value: { string: 'Jr.' } }],
+                    answer: [{ valueString: 'Jr.' }],
                 },
                 {
                     linkId: 'last-name',
                     text: 'Last Name',
-                    answer: [{ value: { string: 'Smith' } }],
+                    answer: [{ valueString: 'Smith' }],
                 },
                 {
                     linkId: 'date-of-birth',
                     text: 'Date of Birth',
-                    answer: [{ value: { date: '1980-01-01' } }],
+                    answer: [{ valueDate: '1980-01-01' }],
                 },
                 {
                     linkId: 'gender',
                     text: 'Gender',
-                    answer: [{ value: { string: 'Female' } }],
+                    answer: [{ valueString: 'Female' }],
                 },
 
-                { linkId: 'patientId', text: 'ID', answer: [{ value: { string: 'patient-1' } }] },
+                { linkId: 'patientId', text: 'ID', answer: [{ valueString: 'patient-1' }] },
             ],
         },
     ],
@@ -144,56 +146,20 @@ const mappingListDemo3 = [
     { resourceType: 'Mapping', id: 'demo-2' },
 ];
 
-const mappingDemo1 = {
-    body: {
-        type: 'transaction',
-        entry: [
-            {
-                request: {
-                    url: '$ "/Patient/" + fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'patientId\').answer.children().string").0',
-                    method: 'PATCH',
-                },
-                resource: {
-                    name: [
-                        {
-                            given: [
-                                '$ fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'first-name\').answer.value.string").0',
-                                '$ fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'middle-name\').answer.value.string").0',
-                            ],
-                            family: '$ fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'last-name\').answer.value.string").0',
-                        },
-                    ],
-                    birthDate:
-                        '$ fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'date-of-birth\').answer.value.date").0',
-                    gender: '$ fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'gender\').answer.value.string").0',
-                    resourceType: 'Patient',
-                },
-            },
-        ],
-        resourceType: 'Bundle',
-    },
-    id: 'demo-1',
-    resourceType: 'Mapping',
-};
+const mappingDemo1 = mappingDemo1Fixture;
 
 const mappingDemo1New = {
+    ...mappingDemo1Fixture,
     body: {
         type: 'transaction',
         entry: [
             {
-                request: {
-                    url: '$ "/Patient/" + fhirpath("QuestionnaireResponse.repeat(item).where(linkId=\'patientId\').answer.children().string").0',
-                    method: 'PATCH',
-                },
-                resource: {
-                    birthDate: '2000-01-01',
-                },
+                request: mappingDemo1Fixture.body.entry[0].request,
+                resource: { birthDate: '2000-01-01' },
             },
         ],
         resourceType: 'Bundle',
     },
-    id: 'demo-1',
-    resourceType: 'Mapping',
 };
 
 const batchRequestDemo1 = {

@@ -1,3 +1,4 @@
+import 'shared/src/setupTests';
 import { Mapping } from '@beda.software/aidbox-types';
 import { ensure } from '@beda.software/fhir-react';
 import { isFailure, isSuccess } from '@beda.software/remote-data';
@@ -69,7 +70,7 @@ test.skip(
 
         await waitFor(() => {
             const questionnaireResponse = ensure(result.current.questionnaireResponseRD);
-            expect(questionnaireResponse.item?.[0].item?.[0].answer?.[0].value?.string).toEqual(
+            expect(questionnaireResponse.item?.[0].item?.[0].answer?.[0].valueString).toEqual(
                 'Jane',
             );
         });
@@ -80,7 +81,7 @@ test.skip(
         });
         await waitFor(() => {
             const questionnaireResponse = ensure(result.current.questionnaireResponseRD);
-            expect(questionnaireResponse.item?.[0].answer?.[0].value?.string).toEqual('Jane2');
+            expect(questionnaireResponse.item?.[0].answer?.[0].valueString).toEqual('Jane2');
         });
     },
     timeOutMs,

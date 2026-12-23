@@ -1,1 +1,1 @@
-export const version = '1.0.36';
+export { version } from '../package.json';

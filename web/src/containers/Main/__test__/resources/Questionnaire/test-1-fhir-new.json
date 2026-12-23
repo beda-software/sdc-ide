@@ -82,7 +82,7 @@
     {
       "url": "http://beda.software/fhir-extensions/questionnaire-mapper",
       "valueReference": {
-        "reference": "Mapping/demo-1"
+        "reference": "Mapping/test-1"
       }
     },
     {
