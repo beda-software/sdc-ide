@@ -13,7 +13,16 @@ fi
 COMPOSE_FILES="-f docker-compose.tests.yaml"
 
 docker compose $COMPOSE_FILES pull
-docker compose $COMPOSE_FILES up -d --wait backend devbox fixtures fhirpath-mapping
+docker compose $COMPOSE_FILES up -d --wait backend devbox fixtures fhirpath-mapping || {
+    compose_status=$?
+    set +e
+    docker compose $COMPOSE_FILES ps -a
+    for container_id in $(docker compose $COMPOSE_FILES ps -aq devbox devbox-healthcheck); do
+        docker inspect --format '{{.Name}} {{json .State}}' "$container_id"
+    done
+    docker compose $COMPOSE_FILES logs --no-color --tail 200 devbox-db devbox devbox-healthcheck
+    exit "$compose_status"
+}
 curl --fail-with-body -u root:secret 'http://localhost:8181/$load' -H 'accept: application/json' -H 'content-type: application/json' --request POST --data '{"source":"http://fixtures/demo-data.ndjson.gz"}'
 
 for mapping_id in demo-1 demo-2 additional-info-extract allergy-extract immunization-extract diet-extract; do
