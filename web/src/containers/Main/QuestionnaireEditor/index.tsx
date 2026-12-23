@@ -48,9 +48,7 @@ export function QuestionnaireEditor(props: Props) {
     } = props;
     const { questionnaireId } = useParams<{ questionnaireId: string }>();
     const navigate = useNavigate();
-    const [showSelect, setShowSelect] = useState(
-        !questionnaireId || isFailure(questionnaireResponseRD),
-    );
+    const [showSelect, setShowSelect] = useState(isFailure(questionnaireResponseRD));
     const [showModal, setShowModal] = useState(false);
     const [updatedResource, setUpdatedResource] = useState<FCEQuestionnaire | undefined>();
     const [parseError, setParseError] = useState<YAMLException | null>(null);
@@ -62,13 +60,13 @@ export function QuestionnaireEditor(props: Props) {
     });
 
     useEffect(() => {
-        if (questionnaireId && isLoading(questionnaireRD)) {
+        if (isLoading(questionnaireRD)) {
             setShowSelect(false);
         }
         if (isFailure(questionnaireRD)) {
             setShowSelect(true);
         }
-    }, [questionnaireRD, questionnaireId]);
+    }, [questionnaireRD]);
 
     return (
         <div className={s.container}>

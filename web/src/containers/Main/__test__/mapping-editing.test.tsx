@@ -1,7 +1,13 @@
 import { Mapping } from '@beda.software/aidbox-types';
-import { failure, isFailure, isSuccess, success } from '@beda.software/remote-data';
+import {
+    failure,
+    isFailure,
+    isSuccess,
+    RemoteDataResult,
+    success,
+} from '@beda.software/remote-data';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { Questionnaire } from 'fhir/r4b';
+import { Parameters, Questionnaire, QuestionnaireResponse } from 'fhir/r4b';
 import { MemoryRouter } from 'react-router-dom';
 import { ModalCreateMapper } from 'web/src/components/ModalCreateMapper';
 import {
@@ -95,4 +101,69 @@ test('the initial questionnaire picker opens without requesting a missing questi
         },
     });
     expect(service).not.toHaveBeenCalled();
+});
+
+test('populates the selected questionnaire when switching and returning to the picker', async () => {
+    const populatedIds: Array<string | undefined> = [];
+    let switching = false;
+    let completeStalePopulation: (() => void) | undefined;
+
+    vi.mocked(service).mockImplementation(async (request) => {
+        if (request.url === '/Questionnaire/$populate') {
+            const id = (request.data as Parameters).parameter?.find(
+                (parameter) => parameter.name === 'questionnaire',
+            )?.resource?.id;
+            populatedIds.push(id);
+            const response: QuestionnaireResponse = {
+                resourceType: 'QuestionnaireResponse',
+                status: 'in-progress',
+                questionnaire: `Questionnaire/${id}`,
+            };
+            if (switching && id === 'first') {
+                return new Promise<RemoteDataResult<QuestionnaireResponse>>((resolve) => {
+                    completeStalePopulation = () => resolve(success(response));
+                });
+            }
+            return success(response);
+        }
+        if (request.url?.startsWith('Questionnaire/')) {
+            return success({ ...questionnaire, id: request.url.split('/')[1] });
+        }
+        return failure({});
+    });
+    vi.mocked(getFHIRResource).mockResolvedValue(failure({}));
+
+    const { result, rerender } = renderHook(({ id }: { id?: string }) => useMain(id), {
+        wrapper: MemoryRouter,
+        initialProps: { id: undefined },
+    });
+    await waitFor(() => expect(isFailure(result.current.questionnaireResponseRD)).toBe(true));
+
+    rerender({ id: 'first' });
+    await waitFor(() =>
+        expect(result.current.questionnaireResponseRD).toMatchObject({
+            data: { inProgressQR: { questionnaire: 'Questionnaire/first' } },
+        }),
+    );
+
+    switching = true;
+    rerender({ id: 'second' });
+    await waitFor(() =>
+        expect(result.current.questionnaireResponseRD).toMatchObject({
+            data: { inProgressQR: { questionnaire: 'Questionnaire/second' } },
+        }),
+    );
+    await act(async () => {
+        completeStalePopulation?.();
+    });
+    expect(result.current.questionnaireResponseRD).toMatchObject({
+        data: {
+            inProgressQR: { questionnaire: 'Questionnaire/second' },
+            completedQR: { questionnaire: 'Questionnaire/second' },
+        },
+    });
+
+    rerender({ id: undefined });
+    await waitFor(() => expect(isFailure(result.current.questionnaireResponseRD)).toBe(true));
+    expect(populatedIds).toEqual(['first', 'second']);
 });

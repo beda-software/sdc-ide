@@ -216,7 +216,10 @@ export function useMain(questionnaireId?: string) {
     );
 
     const [questionnaireResponseRD, questionnaireResponseRDManager] = useService(async () => {
-        if (!questionnaireId) {
+        const contextQuestionnaire = launchContext.parameter?.find(
+            (parameter) => parameter.name === 'questionnaire',
+        )?.resource;
+        if (!questionnaireId || contextQuestionnaire?.id !== questionnaireId) {
             return failure(questionnaireRequired);
         }
 

@@ -42,7 +42,7 @@ jobs:
           if-no-files-found: error
 
   Release:
-    if: github.event_name == 'release' && !github.event.release.draft && !github.event.release.prerelease
+    if: github.event_name == 'release'
     needs: Verify
     runs-on: ubuntu-latest
     steps:
