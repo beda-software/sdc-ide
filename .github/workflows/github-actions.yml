@@ -15,8 +15,7 @@ jobs:
     if: github.event_name == 'push' || (!github.event.release.draft && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     env:
-      AIDBOX_LICENSE: ${{ secrets.AIDBOX_LICENSE_KEY_TESTS }}
-      AIDBOX_LICENSE_ID_TESTS: ${{ secrets.AIDBOX_LICENSE_ID_TESTS }}
+      AIDBOX_LICENSE: ${{ secrets.AIDBOX_LICENSE_TESTS }}
     steps:
       - uses: actions/checkout@v4
         with:
