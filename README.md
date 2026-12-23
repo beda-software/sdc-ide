@@ -26,7 +26,7 @@ yarn test            # launch tests for all workspaces
 yarn test:web        # launch tests for web workspace
 ```
 
-To run the integration test suite locally, provide an Aidbox test license using the existing `.env.test.local` mechanism and run `CI=true ./run_test.sh`. The test Compose stack loads the bundled synthetic data archive through an internal HTTP service and runs FHIRPath mapping 2.0.0.
+To run the integration test suite locally, provide an Aidbox test license using the existing `.env.test.local` mechanism and run `CI=true ./run_test.sh`. The test Compose stack loads the bundled synthetic data archive through an internal HTTP service and runs SDC 3.1.0 and FHIRPath mapping 2.0.0.
 
 ## Container deployment
 
