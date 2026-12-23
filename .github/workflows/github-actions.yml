@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20.7.0
+          node-version: '24'
       - run: yarn install --frozen-lockfile --network-concurrency 1
       - run: yarn typecheck
       - run: ./run_test.sh
