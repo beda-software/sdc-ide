@@ -1,7 +1,5 @@
 import _ from 'lodash';
 
-import { baseURL } from 'shared/src/constants';
-
 interface StorageData {
     connection: {
         client: string;
@@ -19,7 +17,10 @@ function loadStorageData(): StorageData {
             : {
                   client: 'root',
                   secret: 'secret',
-                  baseUrl: baseURL,
+                  baseUrl:
+                      (window as any).BASE_URL === '{{BASE_URL}}'
+                          ? 'http://localhost:8080'
+                          : (window as any).BASE_URL,
               },
     };
 }

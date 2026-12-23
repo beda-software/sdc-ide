@@ -1,11 +1,12 @@
 import { User } from '@beda.software/aidbox-types';
-import config from '@beda.software/emr-config';
 import { RenderRemoteData, useService } from '@beda.software/fhir-react';
 import { success } from '@beda.software/remote-data';
 import queryString from 'query-string';
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import { setData } from 'web/src/services/localStorage';
+
+import { defaultQuestionnaireId, showDemoCredentials } from 'shared/src/constants';
 
 import {
     authorize,
@@ -27,7 +28,10 @@ export function App() {
         localStorage.setItem('clientId', clientId);
         setData('connection', {
             client: clientId,
-            baseUrl: config.baseURL,
+            baseUrl:
+                (window as any).BASE_URL === '{{BASE_URL}}'
+                    ? 'http://localhost:8080'
+                    : (window as any).BASE_URL,
         });
     }
 
@@ -42,8 +46,8 @@ export function App() {
                         <Route
                             path="*"
                             element={
-                                config.defaultQuestionnaireId ? (
-                                    <Navigate to={`/${config.defaultQuestionnaireId}`} />
+                                defaultQuestionnaireId ? (
+                                    <Navigate to={`/${defaultQuestionnaireId}`} />
                                 ) : (
                                     <Main />
                                 )
@@ -85,13 +89,13 @@ function SignIn(props: SignInProps) {
     }, [props.originPathName]);
 
     const handleAuthorizeClick = () => {
-        authorize(config.clientId, { nextUrl: props.originPathName });
+        authorize('sdc-ide', { nextUrl: props.originPathName });
     };
 
     return (
         <div style={{ textAlign: 'center', marginTop: '50px' }}>
             <h2>Welcome to SDC IDE!</h2>
-            {config.showDemoCredentials && (
+            {showDemoCredentials && (
                 <p>
                     To launch the IDE on top of EMR, please use the following default login
                     credentials:

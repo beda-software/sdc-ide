@@ -16,7 +16,6 @@
     "author": "",
     "license": "MIT",
     "dependencies": {
-        "@beda.software/emr-config": "*",
         "ajv": "^6.12.6",
         "ajv-errors": "^1.0.1",
         "ajv-keywords": "^3.5.2",
